@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE: string
+  readonly VITE_DEMO_ACCOUNT?: string
+  readonly VITE_DEMO_PASSWORD?: string
 }
 
 interface ImportMeta {

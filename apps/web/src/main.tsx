@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
+import { ServerWakeHint } from './components/ServerWakeHint'
 import { AuthProvider } from './store/auth'
 import { ThemeProvider } from './store/theme'
 import './index.css'
@@ -21,6 +22,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <BrowserRouter>
             <App />
           </BrowserRouter>
+          <ServerWakeHint />
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

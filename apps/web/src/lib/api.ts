@@ -8,21 +8,63 @@ import type {
 
 const base = import.meta.env.VITE_API_BASE || 'http://localhost:3000'
 
-// Render 免费档冷启动可能要 20s+，超时给足
-export const api = axios.create({ baseURL: base, timeout: 60000 })
+// Render 免费档休眠后冷启动实测约 50s，超时给足
+export const api = axios.create({ baseURL: base, timeout: 90000 })
+
+// ---- 慢请求感知：任一请求超过 SLOW_MS 还没回来，就通知界面提示「服务器唤醒中」 ----
+const SLOW_MS = 3000
+let slowCount = 0
+const slowListeners = new Set<(slow: boolean) => void>()
+const slowTimers = new WeakMap<object, ReturnType<typeof setTimeout> | 'fired'>()
+
+function emitSlow() {
+  slowListeners.forEach((fn) => fn(slowCount > 0))
+}
+
+function settle(config: object | undefined) {
+  if (!config) return
+  const t = slowTimers.get(config)
+  slowTimers.delete(config)
+  if (t === 'fired') {
+    slowCount = Math.max(0, slowCount - 1)
+    emitSlow()
+  } else if (t) {
+    clearTimeout(t)
+  }
+}
+
+export function onSlowChange(fn: (slow: boolean) => void) {
+  slowListeners.add(fn)
+  fn(slowCount > 0)
+  return () => {
+    slowListeners.delete(fn)
+  }
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('hp_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  slowTimers.set(
+    config,
+    setTimeout(() => {
+      slowTimers.set(config, 'fired')
+      slowCount++
+      emitSlow()
+    }, SLOW_MS),
+  )
   return config
 })
 
 // 401 自动登出
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    settle(res.config)
+    return res
+  },
   (error) => {
+    settle(error?.config)
     if (error?.response?.status === 401) {
       localStorage.removeItem('hp_token')
     }

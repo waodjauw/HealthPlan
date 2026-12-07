@@ -10,6 +10,10 @@ function errMsg(e: unknown): string {
   return '登录失败，请稍后再试'
 }
 
+// 公开体验账号：构建时注入（见 README「部署」），未配置则不显示按钮
+const DEMO_ACCOUNT = import.meta.env.VITE_DEMO_ACCOUNT
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD
+
 const inputCls =
   'tap mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[15px] outline-none transition-all focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'
 
@@ -19,20 +23,24 @@ export function Login() {
   const [account, setAccount] = useState('')
   const [password, setPassword] = useState('')
   const [err, setErr] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<false | 'form' | 'demo'>(false)
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setBusy(true)
+  async function doLogin(a: string, p: string, by: 'form' | 'demo') {
+    setBusy(by)
     setErr('')
     try {
-      await login(account, password)
+      await login(a, p)
       nav('/')
     } catch (e) {
       setErr(errMsg(e))
     } finally {
       setBusy(false)
     }
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    doLogin(account, password, 'form')
   }
 
   return (
@@ -79,11 +87,22 @@ export function Login() {
 
           <button
             type="submit"
-            disabled={busy}
+            disabled={!!busy}
             className="tap mt-5 w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-2.5 text-[15px] font-semibold text-white shadow-lift transition-all hover:brightness-105 active:scale-[0.99] disabled:opacity-60 dark:from-emerald-500 dark:to-teal-500 dark:text-emerald-950"
           >
-            {busy ? '登录中…' : '登录'}
+            {busy === 'form' ? '登录中…' : '登录'}
           </button>
+
+          {DEMO_ACCOUNT && DEMO_PASSWORD && (
+            <button
+              type="button"
+              disabled={!!busy}
+              onClick={() => doLogin(DEMO_ACCOUNT, DEMO_PASSWORD, 'demo')}
+              className="tap mt-2.5 w-full rounded-xl border border-emerald-200 bg-emerald-50/60 py-2.5 text-[15px] font-medium text-emerald-700 transition-all hover:bg-emerald-50 active:scale-[0.99] disabled:opacity-60 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+            >
+              {busy === 'demo' ? '登录中…' : '使用体验账号登录'}
+            </button>
+          )}
 
           <p className="mt-4 text-center text-sm text-slate-400">
             还没有账号？{' '}

@@ -35,3 +35,6 @@ yarn-error.log*
 apps/mobile/.expo/
 apps/mobile/android/
 apps/mobile/ios/
+
+# Cloudflare wrangler 本地状态（pages dev）
+.wrangler/
