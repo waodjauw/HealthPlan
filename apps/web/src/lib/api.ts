@@ -152,6 +152,12 @@ export const logsApi = {
     const { data } = await api.get<LogItem[]>('/logs', { params: { date } })
     return data
   },
+  async range(from: string, to: string) {
+    const { data } = await api.get<LogItem[]>('/logs/range', {
+      params: { from, to },
+    })
+    return data
+  },
   async create(payload: {
     foodId: string
     date: string

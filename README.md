@@ -83,6 +83,7 @@ npx wrangler@4 pages deploy dist --project-name yiming-healthplan --branch main 
 - **缓存**：`public/_headers` 给 `/assets/*`（文件名带内容 hash）加一年 `immutable` 缓存；`index.html` 走默认，每次校验，发版即生效。
 - **CORS**：后端 `CORS_ORIGIN` 未设置时回显任意 Origin；收紧时把 `https://healthplan.yiming.best`、`https://yiming-healthplan.pages.dev` 加进去（逗号分隔）。
 - **冷启动**：Render 免费档闲置约 15 分钟后休眠，首个请求实测约 50 秒。前端 axios 超时 90 秒，任一请求超过 3 秒未返回时顶部提示「服务器唤醒中」；另有一个 Cloudflare 定时 Worker 周期性请求 API 保活（不在本仓库）。
+- **体验账号示例数据**：示例记录只在某一天。体验账号看到空白日期时，首页顶部提示「体验账号的示例数据在 X 月 X 日，点此查看」，日期取 `GET /logs/range` 查到的近一年最近一条记录，查不到用 `apps/web/src/lib/demo.ts` 里的 `DEMO_SAMPLE_DATE`。普通账号不显示、也不多发请求。
 
 ## 当前进度
 

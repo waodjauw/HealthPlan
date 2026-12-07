@@ -6,8 +6,10 @@ import { MealSection } from '../components/MealSection'
 import { DailySummary } from '../components/DailySummary'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { CalendarPopover } from '../components/CalendarPopover'
+import { DemoDataHint } from '../components/DemoDataHint'
 import { useAuth } from '../store/auth'
 import { formatDateCN, shiftDate, todayStr } from '../lib/format'
+import { isDemoUser, latestDemoDate } from '../lib/demo'
 
 export function Home() {
   const { user, logout } = useAuth()
@@ -34,9 +36,21 @@ export function Home() {
   const logs: LogItem[] = logsQ.data ?? []
   const isToday = date === today
 
+  // 体验账号的示例记录只在某一天：看到空白日期时，提示并可一键跳过去。
+  // 只有体验账号、且当天确实为空时才会多发这一个请求，普通账号不受影响。
+  const showDemoHint = isDemoUser(user) && logsQ.isSuccess && logs.length === 0
+  const demoDateQ = useQuery({
+    queryKey: ['demo-latest', today],
+    queryFn: () => latestDemoDate(today),
+    enabled: showDemoHint,
+  })
+  const demoTarget =
+    showDemoHint && demoDateQ.data && demoDateQ.data !== date ? demoDateQ.data : null
+
   function refresh() {
     qc.invalidateQueries({ queryKey: ['logs', date] })
     qc.invalidateQueries({ queryKey: ['summary', date] })
+    qc.invalidateQueries({ queryKey: ['demo-latest'] })
   }
 
   function goAdd() {
@@ -180,6 +194,17 @@ export function Home() {
             )}
           </div>
         </div>
+
+        {demoTarget && (
+          <DemoDataHint
+            target={demoTarget}
+            today={today}
+            onJump={(d) => {
+              setCalOpen(false)
+              setDate(d)
+            }}
+          />
+        )}
 
         <div className="grid items-start gap-4 lg:grid-cols-12">
           {/* 汇总（移动端在上） */}
