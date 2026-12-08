@@ -14,7 +14,8 @@ const LOOKBACK_DAYS = 365
 export function isDemoUser(user: AuthUser | null): boolean {
   if (!DEMO_ACCOUNT || !user) return false
   const acc = DEMO_ACCOUNT.trim().toLowerCase()
-  return user.email.toLowerCase() === acc || user.username.toLowerCase() === acc
+  // /auth/me 不返回 email，字段缺失时不能直接调 toLowerCase（2026-12-08 刷新页面黑屏就是这里抛的错）
+  return (user.email ?? '').toLowerCase() === acc || (user.username ?? '').toLowerCase() === acc
 }
 
 /** 体验账号最近一次有记录的日期（不晚于 today），没有则返回示例日期 */

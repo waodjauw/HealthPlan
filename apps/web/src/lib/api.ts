@@ -74,7 +74,8 @@ api.interceptors.response.use(
 
 export interface AuthUser {
   id: string
-  email: string
+  // 登录 / 注册接口返回 email；刷新页面时 GET /auth/me 只返回 id + username（来自 JWT），没有 email
+  email?: string
   username: string
 }
 
